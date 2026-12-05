@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+html, body {
+  margin: 0;
+}
+
+.prompt-input {
+  border: 2px solid #D9D9D9;
+  background-color: white;
+}
+
+.prompt-input::placeholder {
+  color: #757575;
+}

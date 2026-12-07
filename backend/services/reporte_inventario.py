@@ -34,20 +34,11 @@ def cargar_hojas_excel(origen):
 
 def generar_datos_reposicion(nombre_archivo=None, archivo=None):
     """Lee el Excel y devuelve fechas e indicadores por SKU."""
-    
     origen = archivo if archivo is not None else (DATA_DIR / Path(nombre_archivo).name)
     hojas = cargar_hojas_excel(origen)
     
     if archivo is None:
         raise FileNotFoundError(f"No encontré el Excel en esta ruta:\n{nombre_archivo}")
-
-    """
-    hojas = pd.read_excel(
-        archivo,
-        sheet_name=["Inventario", "Ventas", "Proveedores"],
-        dtype={"sku": str},
-    )
-    """
 
     inventario = hojas["Inventario"]
     ventas = hojas["Ventas"]

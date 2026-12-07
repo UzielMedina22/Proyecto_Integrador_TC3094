@@ -1,6 +1,7 @@
 import axios from "axios";
 import { apiClient } from ".";
 
+// Estructura de un mensaje dentro del historial de conversación.
 export type ChatMessage = {
     role: string;
     timestamp: string;
@@ -10,6 +11,7 @@ export type ChatMessage = {
     error?: string | null;
 };
 
+// Resumen devuelto por el backend tras procesar un archivo Excel o PDF.
 export type UploadedFileSummary = {
     message: string;
     file_name: string;
@@ -23,11 +25,14 @@ export type UploadedFileSummary = {
     fragmentos_indexados?: number | null;
 };
 
+// Nombres de roles utilizados en la interfaz de chat.
 export const chatRoles = {
     user: "Usuario",
     stockBot: "StockBot",
 };
 
+
+// Extrae el mensaje de detalle de una respuesta de error HTTP o devuelve el mensaje por defecto.
 function extractApiError(error: unknown, fallbackMessage: string): string {
     if (axios.isAxiosError(error)) {
         const detail = error.response?.data?.detail;
@@ -38,6 +43,8 @@ function extractApiError(error: unknown, fallbackMessage: string): string {
     return fallbackMessage;
 }
 
+
+// Envía un archivo Excel o PDF al endpoint /upload-file para procesarlo o indexarlo.
 export async function uploadFile(file: File): Promise<UploadedFileSummary> {
     const formData = new FormData();
     formData.append("file", file);
@@ -51,6 +58,7 @@ export async function uploadFile(file: File): Promise<UploadedFileSummary> {
     }
 }
 
+// Envía la consulta del usuario al endpoint /send-prompt y retorna el historial actualizado.
 export async function sendPrompt(query: string): Promise<ChatMessage[]> {
     if (query.trim() === "") return [];
 

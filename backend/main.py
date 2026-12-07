@@ -13,11 +13,13 @@ from services.reporte_inventario import generar_datos_reposicion, guardar_excel
 from utils.tokens import estimate_text_tokens
 
 
+# Extensiones de archivo soportadas e historial de conversación en memoria.
 ALLOWED_EXCEL_EXTENSIONS = {".xlsx", ".xls"}
 ALLOWED_PDF_EXTENSIONS = {".pdf"}
 
 chat_history = []
 
+# Inicialización de la aplicación FastAPI y configuración de CORS.
 app = FastAPI()
 
 app.add_middleware(
@@ -37,6 +39,7 @@ async def root():
 # Endpoint para la recepción y procesamiento de archivos Excel o PDF desde el frontend.
 @app.post("/upload-file", response_model=UploadFileResponse)
 async def upload_file(file: UploadFile = File(...)):
+    """Valida el archivo recibido, procesa reportes Excel o indexa fichas técnicas PDF en ChromaDB."""
     file_name = file.filename or "archivo_sin_nombre"
     extension = Path(file_name).suffix.lower()
 
@@ -60,6 +63,7 @@ async def upload_file(file: UploadFile = File(...)):
             detail=f'El archivo "{file_name}" está vacío. Selecciona un archivo válido.',
         )
 
+    # Procesar archivo Excel y actualizar el reporte activo en la sesión.
     if extension in ALLOWED_EXCEL_EXTENSIONS:
         try:
             reporte = generar_datos_reposicion(nombre_archivo=file_name, archivo=io.BytesIO(content))
@@ -87,6 +91,7 @@ async def upload_file(file: UploadFile = File(...)):
             total_alertas_reposicion=total_alertas,
         )
 
+    # Indexar ficha técnica PDF en ChromaDB y registrar sus metadatos en la sesión.
     try:
         resultado_pdf = indexar_pdf_en_chroma(
             nombre_archivo=file_name,
@@ -121,6 +126,7 @@ async def upload_file(file: UploadFile = File(...)):
 # Endpoint para el envío de prompt y recepción de chat.
 @app.post("/send-prompt")
 async def chat(payload: InputPrompt):
+    """Recibe una consulta del usuario, genera la respuesta del agente y actualiza el historial."""
     global chat_history
 
     if not payload.user_query.strip():

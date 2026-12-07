@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Configuración del modelo LLM, servidor Ollama y origen permitido para CORS.
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:7b")
 OLLAMA_URL = os.getenv("OLLAMA_MODEL", "http://127.0.0.1:11434")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")

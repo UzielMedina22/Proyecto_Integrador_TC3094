@@ -5,15 +5,18 @@ import { chatRoles, sendPrompt, uploadFile, type ChatMessage, type UploadedFileS
 import { DocumentCheckIcon, ExclamationTriangleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 
+// Extensiones permitidas y límite de caracteres del campo de consulta.
 const ALLOWED_FILE_EXTENSIONS = [".xlsx", ".xls", ".pdf"];
 const MAX_CHAR_LENGTH = 1000;
 
+// Estructura del mensaje mostrado en el modal de error.
 type ModalError = {
     title: string;
     message: string;
     hint?: string;
 };
 
+// Página principal con el historial de chat, carga de archivos y barra de consulta.
 export default function HomePage() {
     // Manejo de prompt.
     const [prompt, setPrompt] = useState("");
@@ -31,6 +34,7 @@ export default function HomePage() {
     const [modalError, setModalError] = useState<ModalError | null>(null);
     const isBusy = isLoading || isUploading;
 
+    // Cerrar el modal de error al presionar la tecla Escape.
     useEffect(() => {
         if (!modalError) return;
 
@@ -45,11 +49,13 @@ export default function HomePage() {
     }, [modalError]);
 
     // Retroalimentar al usuario la longitud de caracteres del prompt.
+    // Cerrar el modal de error al presionar la tecla Escape.
     useEffect(() => { 
         const trigger = () => setPromptCharLength(prompt.length);
         trigger();
     }, [prompt])
 
+    // Validar extensión permitida y que el archivo no esté vacío antes de enviarlo.
     const validateFile = (file: File): string | null => {
         const lowerName = file.name.toLowerCase();
         const hasValidExtension = ALLOWED_FILE_EXTENSIONS.some((ext) => lowerName.endsWith(ext));

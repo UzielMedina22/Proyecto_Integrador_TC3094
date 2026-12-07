@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 
 class ChatMessage(BaseModel):
+    """Modelo de un mensaje individual en el historial del chat."""
     role: str
     message: str
     timestamp: str
@@ -13,10 +14,12 @@ class ChatMessage(BaseModel):
 
 
 class InputPrompt(BaseModel):
+    """Cuerpo de entrada esperado al enviar una consulta al chatbot."""
     user_query: str
 
 
 class UploadFileResponse(BaseModel):
+    """Respuesta estructurada tras cargar y procesar un archivo Excel o PDF."""
     message: str
     file_name: str
     file_type: str
@@ -30,5 +33,6 @@ class UploadFileResponse(BaseModel):
 
 
 class ChatRoles(str, Enum):
+    """Roles permitidos en los mensajes de la conversación."""
     USER = "Usuario"
     BOT = "StockBot"

@@ -4,8 +4,8 @@ import io
 from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from agent import generate_response
 from config import api_clients_list
+from agent import generate_response
 from models.prompt_models import ChatRoles, InputPrompt, UploadFileResponse
 from states import estado_datos_sesion
 from services.fichas_pdf import indexar_pdf_en_chroma

@@ -4,7 +4,9 @@ import { ArrowUpTrayIcon, ChatBubbleLeftRightIcon, ExclamationCircleIcon, PaperA
 import { chatRoles, sendPrompt, uploadFile, type ChatMessage, type UploadedFileSummary } from "../../api/prompts";
 import { DocumentCheckIcon, ExclamationTriangleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
+
 const ALLOWED_FILE_EXTENSIONS = [".xlsx", ".xls", ".pdf"];
+const MAX_CHAR_LENGTH = 1000;
 
 type ModalError = {
     title: string;
@@ -15,6 +17,7 @@ type ModalError = {
 export default function HomePage() {
     // Manejo de prompt.
     const [prompt, setPrompt] = useState("");
+    const [promptCharLength, setPromptCharLength] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -24,9 +27,8 @@ export default function HomePage() {
     // Manejo de carga de archivo.
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Manejo de errores.
+    // Manejo de errores y carga.
     const [modalError, setModalError] = useState<ModalError | null>(null);
-
     const isBusy = isLoading || isUploading;
 
     useEffect(() => {
@@ -41,6 +43,12 @@ export default function HomePage() {
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [modalError]);
+
+    // Retroalimentar al usuario la longitud de caracteres del prompt.
+    useEffect(() => { 
+        const trigger = () => setPromptCharLength(prompt.length);
+        trigger();
+    }, [prompt])
 
     const validateFile = (file: File): string | null => {
         const lowerName = file.name.toLowerCase();
@@ -159,6 +167,9 @@ export default function HomePage() {
                                         className={boxClass}
                                         role={m.role}
                                         message={m.message}
+                                        timestamp={m.timestamp}
+                                        timelapse_seconds={m.response_timelapse_seconds}
+                                        estimated_tokens={m.estimated_response_tokens}
                                     />
                                 );
                             })}
@@ -192,7 +203,7 @@ export default function HomePage() {
                         </div>
                     )}
                     {uploadedPdfs.length > 0 && (
-                        <div className="inline-flex flex-wrap items-center gap-2">
+                        <div className="inline-flex items-center gap-2">
                             <DocumentCheckIcon width={24} className="shrink-0" />
                             <p>
                                 <span className="font-semibold">Fichas técnicas PDF:</span>{" "}
@@ -219,17 +230,21 @@ export default function HomePage() {
                 </button>
                 <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.pdf" onChange={activateFileUpload} hidden/>
 
-                <div className={`w-full p-2 inline-flex gap-2 prompt-input rounded-xl shadow-2xl ${isBusy ? "bg-[#D9D9D9]!" : ""}`}>
+                <div className={`w-full p-2 inline-flex items-center gap-2 prompt-input rounded-xl shadow-2xl ${isBusy ? "bg-[#D9D9D9]!" : ""}`}>
                     <ChatBubbleLeftRightIcon width={24} color="#555555" />
                     <input 
                         type="text"
                         value={prompt}
+                        maxLength={MAX_CHAR_LENGTH}
                         onChange={(e) => setPrompt(e.target.value)}
                         onKeyDown={(e) => {if (e.key == "Enter") handleSendPrompt()}}
                         className="w-full px-2 py-1"
                         placeholder="Ingrese su consulta para recibir una respuesta de StockBot."
                         disabled={isBusy}
                     />
+                    <p className="min-w-20 text-sm text-[#555555] text-center">
+                        {promptCharLength} / {MAX_CHAR_LENGTH}
+                    </p>
                 </div>
                 
                 <button

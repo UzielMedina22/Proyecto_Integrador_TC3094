@@ -45,6 +45,7 @@ def generate_response(query: str, history: list, is_first_message: bool) -> str:
 
     messages = template_prompt.format_messages(**llm_context)
 
+    # Permitir hasta 4 rondas de invocación de herramientas antes de devolver la respuesta final.
     for _ in range(4):
         ai_message = llm_with_tools.invoke(messages)
         messages.append(ai_message)
@@ -52,6 +53,7 @@ def generate_response(query: str, history: list, is_first_message: bool) -> str:
         if not ai_message.tool_calls:
             break
         
+        # Ejecutar cada herramienta solicitada por el modelo y adjuntar su resultado al contexto.
         for tool_call in ai_message.tool_calls:
             tool = tools_by_name.get(tool_call["name"])
             if tool is None:

@@ -2,6 +2,7 @@ import ReactMarkdown from 'react-markdown';
 import { formatDate } from '../../utils/date_time_helpers';
 
 
+// Propiedades esperadas por el componente de burbuja de mensaje.
 interface ChatBoxProps {
     role: string;
     timestamp: string;
@@ -12,6 +13,7 @@ interface ChatBoxProps {
 }
 
 
+// Renderiza un mensaje del usuario o del asistente con formato Markdown y métricas opcionales.
 export default function ChatBox(props: ChatBoxProps) {
     return (
         <div className={`${props.className} max-w-[50%] h-max p-3 flex flex-col gap-y-2 bg-green-600 rounded-xl text-white shadow-2xl`}>

@@ -4,6 +4,8 @@ import { apiClient } from ".";
 export type ChatMessage = {
     role: string;
     timestamp: string;
+    response_timelapse_seconds?: number;
+    estimated_response_tokens?: number;
     message: string;
     error?: string | null;
 };
@@ -45,7 +47,7 @@ export async function uploadFile(file: File): Promise<UploadedFileSummary> {
         return response.data;
     } catch (error) {
         console.error("Error al cargar el archivo.", error);
-        throw new Error(extractApiError(error, "No se pudo procesar el archivo en el servidor."));
+        throw new Error(extractApiError(error, "No se pudo procesar el archivo en el servidor.")) as Error;
     }
 }
 
@@ -59,6 +61,6 @@ export async function sendPrompt(query: string): Promise<ChatMessage[]> {
         return response.data;
     } catch (error) {
         console.error("Error al enviar el prompt.", error);
-        throw new Error(extractApiError(error, "No se pudo obtener respuesta del servidor."));
+        throw new Error(extractApiError(error, "No se pudo obtener respuesta del servidor.")) as Error;
     }
 }
